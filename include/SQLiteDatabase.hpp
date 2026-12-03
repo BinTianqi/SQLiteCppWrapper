@@ -45,7 +45,6 @@ public:
 
 private:
     sqlite3 *_sqliteDb = nullptr;
-    bool _dbClosed = false;
 
     void checkNotClosed() const;
 

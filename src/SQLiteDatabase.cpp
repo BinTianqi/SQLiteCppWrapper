@@ -14,9 +14,9 @@ SQLiteDatabase::~SQLiteDatabase()  {
 }
 
 void SQLiteDatabase::close() {
-    if (!_dbClosed) {
+    if (_sqliteDb != nullptr) {
         sqlite3_close_v2(_sqliteDb);
-        _dbClosed = true;
+        _sqliteDb = nullptr;
     }
 }
 
@@ -50,7 +50,7 @@ sqlite3 *SQLiteDatabase::getSqliteHandle() const {
 }
 
 void SQLiteDatabase::checkNotClosed() const {
-    if (_dbClosed) {
+    if (_sqliteDb == nullptr) {
         throw sqlite_error("SQLiteDatabase is already closed");
     }
 }

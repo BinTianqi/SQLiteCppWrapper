@@ -15,7 +15,7 @@ public:
     /**
      * Use SQLiteDatabase::prepare() to prepare a statement
      */
-    explicit SQLiteStatement(sqlite3_stmt *s) : _sqliteStmt(s) {}
+    explicit SQLiteStatement(sqlite3_stmt *s);
 
     ~SQLiteStatement();
 
@@ -272,7 +272,6 @@ public:
 
 private:
     sqlite3_stmt *_sqliteStmt;
-    bool _stmtFinalized = false;
 
     void checkNotFinalized() const;
 

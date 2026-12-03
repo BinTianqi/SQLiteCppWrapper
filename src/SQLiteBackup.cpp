@@ -3,11 +3,11 @@
 #include "SQLiteException.hpp"
 
 SQLiteBackup::SQLiteBackup(
-    const SQLiteDatabase &destDb, const std::string_view destName,
-    const SQLiteDatabase &srcDb, const std::string_view srcName
+    const SQLiteDatabase &destDb, const std::string& destName,
+    const SQLiteDatabase &srcDb, const std::string& srcName
 ) {
     handle = sqlite3_backup_init(
-        destDb.getSqliteHandle(), destName.data(), srcDb.getSqliteHandle(), srcName.data()
+        destDb.getSqliteHandle(), destName.c_str(), srcDb.getSqliteHandle(), srcName.c_str()
     );
     if (handle == nullptr) {
         throw sqlite_error("Failed to initialize backup");
@@ -16,9 +16,9 @@ SQLiteBackup::SQLiteBackup(
 
 SQLiteBackup::SQLiteBackup(
     const std::unique_ptr<SQLiteDatabase> &destDb,
-    const std::string_view destName,
+    const std::string& destName,
     const std::unique_ptr<SQLiteDatabase> &srcDb,
-    const std::string_view srcName
+    const std::string& srcName
 ) {
     handle = sqlite3_backup_init(
         destDb->getSqliteHandle(), destName.data(), srcDb->getSqliteHandle(), srcName.data()
@@ -49,11 +49,11 @@ int SQLiteBackup::getPageCount() const {
 }
 
 void SQLiteBackup::finish() {
-    if (!finished) {
+    if (handle != nullptr) {
         const auto ret = sqlite3_backup_finish(handle);
         if (ret != SQLITE_OK) {
             throw sqlite_error("Failed to finish backup", ret);
         }
-        finished = true;
+        handle = nullptr;
     }
 }

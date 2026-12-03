@@ -1,12 +1,18 @@
 #include "SQLiteStatement.hpp"
 
-#include <cstddef>
 #include <format>
 #include <sqlite3.h>
 #include <string>
 #include <string_view>
 
 #include "SQLiteException.hpp"
+
+SQLiteStatement::SQLiteStatement(sqlite3_stmt *s) {
+    if (s == nullptr) {
+        throw sqlite_error("null stmt passed");
+    }
+    _sqliteStmt = s;
+}
 
 SQLiteStatement::~SQLiteStatement() {
     finalize();
@@ -30,9 +36,9 @@ void SQLiteStatement::reset() {
 }
 
 void SQLiteStatement::finalize() {
-    if (!_stmtFinalized) {
+    if (_sqliteStmt != nullptr) {
         sqlite3_finalize(_sqliteStmt);
-        _stmtFinalized = true;
+        _sqliteStmt = nullptr;
     }
 }
 
@@ -271,7 +277,7 @@ sqlite3_stmt *SQLiteStatement::getSqliteStmt() const {
 }
 
 void SQLiteStatement::checkNotFinalized() const {
-    if (_stmtFinalized) {
+    if (_sqliteStmt == nullptr) {
         throw sqlite_error("SQLiteStatement is already finalized");
     }
 }

@@ -14,9 +14,9 @@ public:
      */
     SQLiteBackup(
         const SQLiteDatabase &destDb,
-        std::string_view destName,
+        const std::string& destName,
         const SQLiteDatabase &srcDb,
-        std::string_view srcName
+        const std::string& srcName
     );
 
     /**
@@ -24,9 +24,9 @@ public:
      */
     SQLiteBackup(
         const std::unique_ptr<SQLiteDatabase> &destDb,
-        std::string_view destName,
+        const std::string& destName,
         const std::unique_ptr<SQLiteDatabase> &srcDb,
-        std::string_view srcName
+        const std::string& srcName
     );
 
     ~SQLiteBackup();
@@ -52,6 +52,5 @@ public:
     void finish();
 
 private:
-    bool finished = false;
     sqlite3_backup *handle;
 };
