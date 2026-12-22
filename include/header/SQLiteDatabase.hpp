@@ -46,7 +46,7 @@ public:
 private:
     sqlite3 *_sqliteDb = nullptr;
 
-    void checkNotClosed() const;
+    void checkNotNull() const;
 
     static void checkPrepareOk(int ret);
 };

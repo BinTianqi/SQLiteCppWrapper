@@ -7,6 +7,7 @@ SQLiteDatabase::SQLiteDatabase(const std::filesystem::path &dbPath, const int fl
     if (ret != SQLITE_OK) {
         throw sqlite_error("Failed to open database", ret);
     }
+    checkNotNull();
 }
 
 SQLiteDatabase::~SQLiteDatabase()  {
@@ -26,7 +27,7 @@ int SQLiteDatabase::execute(const std::string_view stmtText) const {
 }
 
 SQLiteStatement SQLiteDatabase::prepare(const std::string_view stmtText, const unsigned int flags) const {
-    checkNotClosed();
+    checkNotNull();
     sqlite3_stmt *stmt;
     const auto ret = sqlite3_prepare_v3(
         _sqliteDb, stmtText.data(), static_cast<int>(stmtText.length()), flags, &stmt, nullptr
@@ -36,7 +37,7 @@ SQLiteStatement SQLiteDatabase::prepare(const std::string_view stmtText, const u
 }
 
 SQLiteStatement SQLiteDatabase::prepare16(const std::u16string_view stmtText, const unsigned int flags) const {
-    checkNotClosed();
+    checkNotNull();
     sqlite3_stmt *stmt;
     const auto ret = sqlite3_prepare16_v3(
         _sqliteDb, stmtText.data(), static_cast<int>(stmtText.length()), flags, &stmt, nullptr
@@ -49,9 +50,9 @@ sqlite3 *SQLiteDatabase::getSqliteHandle() const {
     return _sqliteDb;
 }
 
-void SQLiteDatabase::checkNotClosed() const {
+void SQLiteDatabase::checkNotNull() const {
     if (_sqliteDb == nullptr) {
-        throw sqlite_error("SQLiteDatabase is already closed");
+        throw sqlite_error("Database handle is null");
     }
 }
 
