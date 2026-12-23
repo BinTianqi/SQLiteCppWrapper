@@ -16,7 +16,7 @@ Backup::Backup(
         destDb.getSqliteHandle(), destName.c_str(), srcDb.getSqliteHandle(), srcName.c_str()
     );
     if (handle == nullptr) {
-        throw error("Failed to initialize backup");
+        throw Error("Failed to initialize backup");
     }
 }
 
@@ -30,7 +30,7 @@ Backup::Backup(
         destDb->getSqliteHandle(), destName.data(), srcDb->getSqliteHandle(), srcName.data()
     );
     if (handle == nullptr) {
-        throw error("Failed to initialize backup");
+        throw Error("Failed to initialize backup");
     }
 }
 
@@ -41,7 +41,7 @@ Backup::~Backup() {
 int Backup::step(const int page) const {
     const auto ret = sqlite3_backup_step(handle, page);
     if (ret != SQLITE_OK && ret != SQLITE_DONE) {
-        throw error("Failed to step backup", ret);
+        throw Error("Failed to step backup", ret);
     }
     return ret;
 }
@@ -58,7 +58,7 @@ void Backup::finish() {
     if (handle != nullptr) {
         const auto ret = sqlite3_backup_finish(handle);
         if (ret != SQLITE_OK) {
-            throw error("Failed to finish backup", ret);
+            throw Error("Failed to finish backup", ret);
         }
         handle = nullptr;
     }

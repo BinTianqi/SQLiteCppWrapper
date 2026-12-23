@@ -11,7 +11,7 @@ namespace SQLite {
 
 Statement::Statement(sqlite3_stmt *s) {
     if (s == nullptr) {
-        throw error("null stmt passed");
+        throw Error("null stmt passed");
     }
     _sqliteStmt = s;
 }
@@ -24,7 +24,7 @@ int Statement::step() {
     checkNotFinalized();
     const auto ret = sqlite3_step(_sqliteStmt);
     if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
-        throw error("Failed to step statement", ret);
+        throw Error("Failed to step statement", ret);
     }
     return ret;
 }
@@ -33,7 +33,7 @@ void Statement::reset() {
     checkNotFinalized();
     const auto ret = sqlite3_reset(_sqliteStmt);
     if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
-        throw error("Failed to reset statement", ret);
+        throw Error("Failed to reset statement", ret);
     }
 }
 
@@ -48,7 +48,7 @@ int Statement::getBindParamIndex(std::string_view name) const {
     checkNotFinalized();
     const auto index = sqlite3_bind_parameter_index(_sqliteStmt, name.data());
     if (index == 0) {
-        throw error(std::format("Parameter {} not found", name));
+        throw Error(std::format("Parameter {} not found", name));
     }
     return index;
 }
@@ -280,13 +280,13 @@ sqlite3_stmt *Statement::getSqliteStmt() const {
 
 void Statement::checkNotFinalized() const {
     if (_sqliteStmt == nullptr) {
-        throw error("Statement is already finalized");
+        throw Error("Statement is already finalized");
     }
 }
 
 void Statement::checkBindOk(const int code) {
     if (code != SQLITE_OK) {
-        throw error("Failed to bind parameter", code);
+        throw Error("Failed to bind parameter", code);
     }
 }
 
@@ -294,7 +294,7 @@ void Statement::checkColumnIndex(const int index) const {
     checkNotFinalized();
     const auto count = sqlite3_column_count(_sqliteStmt);
     if (index >= count) {
-        throw error("Column index out of range");
+        throw Error("Column index out of range");
     }
 }
 

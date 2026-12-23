@@ -11,9 +11,9 @@ namespace SQLite {
 /**
  * It may contain a `resCode`
  */
-export class error : public std::runtime_error {
+export class Error : public std::runtime_error {
 public:
-    explicit error(
+    explicit Error(
         const std::string &msg, const int ret = 0
     );
 

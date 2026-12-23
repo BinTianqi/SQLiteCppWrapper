@@ -10,7 +10,7 @@ namespace SQLite {
 Database::Database(const std::filesystem::path &dbPath, const int flags, const char *vfs) {
     const auto ret = sqlite3_open_v2(dbPath.c_str(), &_sqliteDb, flags, vfs);
     if (ret != SQLITE_OK) {
-        throw error("Failed to open database", ret);
+        throw Error("Failed to open database", ret);
     }
     checkNotNull();
 }
@@ -57,13 +57,13 @@ sqlite3 *Database::getSqliteHandle() const {
 
 void Database::checkNotNull() const {
     if (_sqliteDb == nullptr) {
-        throw error("Database handle is null");
+        throw Error("Database handle is null");
     }
 }
 
 void Database::checkPrepareOk(const int ret) {
     if (ret != SQLITE_OK) {
-        throw error("Failed to prepare statement", ret);
+        throw Error("Failed to prepare statement", ret);
     }
 }
 
