@@ -1,16 +1,17 @@
-#pragma once
+module;
 
 #include <cstdint>
 #include <string_view>
-
 #include <sqlite3.h>
 
-using SQLiteBindDestructor = void(*)(void *);
+export module SQLiteWrapper:statement;
+
+export using SQLiteBindDestructor = void(*)(void *);
 
 /**
  * Wrapper of `sqlite3_stmt`
  */
-class SQLiteStatement {
+export class SQLiteStatement {
 public:
     /**
      * Use SQLiteDatabase::prepare() to prepare a statement

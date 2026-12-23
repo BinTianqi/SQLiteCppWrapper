@@ -1,12 +1,14 @@
-#pragma once
+module;
 
 #include <filesystem>
 #include <sqlite3.h>
 
-#include "./SQLiteStatement.hpp"
+export module SQLiteWrapper:database;
+
+import :statement;
 
 /** Wrapper of `sqlite3`  */
-class SQLiteDatabase {
+export class SQLiteDatabase {
 public:
     /**
      * Open a database connection.

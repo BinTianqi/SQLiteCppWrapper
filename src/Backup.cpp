@@ -1,6 +1,10 @@
-#include "SQLiteBackup.hpp"
+module;
 
-#include "SQLiteException.hpp"
+#include <memory>
+#include <string>
+#include <sqlite3.h>
+
+module SQLiteWrapper;
 
 SQLiteBackup::SQLiteBackup(
     const SQLiteDatabase &destDb, const std::string& destName,

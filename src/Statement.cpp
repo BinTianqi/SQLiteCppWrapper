@@ -1,11 +1,11 @@
-#include "SQLiteStatement.hpp"
+module;
 
 #include <format>
-#include <sqlite3.h>
 #include <string>
 #include <string_view>
+#include <sqlite3.h>
 
-#include "SQLiteException.hpp"
+module SQLiteWrapper;
 
 SQLiteStatement::SQLiteStatement(sqlite3_stmt *s) {
     if (s == nullptr) {

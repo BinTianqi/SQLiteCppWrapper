@@ -1,13 +1,17 @@
-#pragma once
+module;
 
+#include <memory>
+#include <string>
 #include <sqlite3.h>
 
-#include "SQLiteDatabase.hpp"
+export module SQLiteWrapper:backup;
+
+import :database;
 
 /**
  * Wrapper of `sqlite3_backup`
  */
-class SQLiteBackup {
+export class SQLiteBackup {
 public:
     /**
      * @throws sqlite_error if initialization failed

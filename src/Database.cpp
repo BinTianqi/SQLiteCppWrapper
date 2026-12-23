@@ -1,6 +1,9 @@
-#include "SQLiteDatabase.hpp"
+module;
 
-#include "SQLiteException.hpp"
+#include <filesystem>
+#include <sqlite3.h>
+
+module SQLiteWrapper;
 
 SQLiteDatabase::SQLiteDatabase(const std::filesystem::path &dbPath, const int flags, const char *vfs) {
     const auto ret = sqlite3_open_v2(dbPath.c_str(), &_sqliteDb, flags, vfs);
