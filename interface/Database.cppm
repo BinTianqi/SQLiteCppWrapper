@@ -7,8 +7,10 @@ export module SQLiteWrapper:database;
 
 import :statement;
 
+namespace SQLite {
+
 /** Wrapper of `sqlite3`  */
-export class SQLiteDatabase {
+export class Database {
 public:
     /**
      * Open a database connection.
@@ -17,12 +19,12 @@ public:
      * @param vfs SQLite VFS module
      * @throws sqlite_error if failed to open database
      */
-    explicit SQLiteDatabase(
+    explicit Database(
         const std::filesystem::path &dbPath, int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
         const char *vfs = nullptr
     );
 
-    ~SQLiteDatabase();
+    ~Database();
 
     /** Close the database connection if it's not already closed. */
     void close();
@@ -35,12 +37,12 @@ public:
     /**
      * Wrapper of `sqlite3_prepare_v3()`
      */
-    [[nodiscard]] SQLiteStatement prepare(std::string_view, unsigned int flags = 0) const;
+    [[nodiscard]] Statement prepare(std::string_view, unsigned int flags = 0) const;
 
     /**
      * @see prepare
      */
-    [[nodiscard]] SQLiteStatement prepare16(std::u16string_view, unsigned int flags = 0) const;
+    [[nodiscard]] Statement prepare16(std::u16string_view, unsigned int flags = 0) const;
 
     /** Gets the internal `sqlite3` database handle */
     [[nodiscard]] sqlite3 *getSqliteHandle() const;
@@ -52,3 +54,5 @@ private:
 
     static void checkPrepareOk(int ret);
 };
+
+}

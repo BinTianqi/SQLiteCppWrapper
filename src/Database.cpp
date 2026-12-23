@@ -5,62 +5,66 @@ module;
 
 module SQLiteWrapper;
 
-SQLiteDatabase::SQLiteDatabase(const std::filesystem::path &dbPath, const int flags, const char *vfs) {
+namespace SQLite {
+
+Database::Database(const std::filesystem::path &dbPath, const int flags, const char *vfs) {
     const auto ret = sqlite3_open_v2(dbPath.c_str(), &_sqliteDb, flags, vfs);
     if (ret != SQLITE_OK) {
-        throw sqlite_error("Failed to open database", ret);
+        throw error("Failed to open database", ret);
     }
     checkNotNull();
 }
 
-SQLiteDatabase::~SQLiteDatabase()  {
+Database::~Database()  {
     close();
 }
 
-void SQLiteDatabase::close() {
+void Database::close() {
     if (_sqliteDb != nullptr) {
         sqlite3_close_v2(_sqliteDb);
         _sqliteDb = nullptr;
     }
 }
 
-int SQLiteDatabase::execute(const std::string_view stmtText) const {
+int Database::execute(const std::string_view stmtText) const {
     auto stmt = prepare(stmtText);
     return stmt.step();
 }
 
-SQLiteStatement SQLiteDatabase::prepare(const std::string_view stmtText, const unsigned int flags) const {
+Statement Database::prepare(const std::string_view stmtText, const unsigned int flags) const {
     checkNotNull();
     sqlite3_stmt *stmt;
     const auto ret = sqlite3_prepare_v3(
         _sqliteDb, stmtText.data(), static_cast<int>(stmtText.length()), flags, &stmt, nullptr
     );
     checkPrepareOk(ret);
-    return SQLiteStatement(stmt);
+    return Statement(stmt);
 }
 
-SQLiteStatement SQLiteDatabase::prepare16(const std::u16string_view stmtText, const unsigned int flags) const {
+Statement Database::prepare16(const std::u16string_view stmtText, const unsigned int flags) const {
     checkNotNull();
     sqlite3_stmt *stmt;
     const auto ret = sqlite3_prepare16_v3(
         _sqliteDb, stmtText.data(), static_cast<int>(stmtText.length()), flags, &stmt, nullptr
     );
     checkPrepareOk(ret);
-    return SQLiteStatement(stmt);
+    return Statement(stmt);
 }
 
-sqlite3 *SQLiteDatabase::getSqliteHandle() const {
+sqlite3 *Database::getSqliteHandle() const {
     return _sqliteDb;
 }
 
-void SQLiteDatabase::checkNotNull() const {
+void Database::checkNotNull() const {
     if (_sqliteDb == nullptr) {
-        throw sqlite_error("Database handle is null");
+        throw error("Database handle is null");
     }
 }
 
-void SQLiteDatabase::checkPrepareOk(const int ret) {
+void Database::checkPrepareOk(const int ret) {
     if (ret != SQLITE_OK) {
-        throw sqlite_error("Failed to prepare statement", ret);
+        throw error("Failed to prepare statement", ret);
     }
+}
+
 }

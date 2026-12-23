@@ -8,32 +8,34 @@ export module SQLiteWrapper:backup;
 
 import :database;
 
+namespace SQLite {
+
 /**
  * Wrapper of `sqlite3_backup`
  */
-export class SQLiteBackup {
+export class Backup {
 public:
     /**
      * @throws sqlite_error if initialization failed
      */
-    SQLiteBackup(
-        const SQLiteDatabase &destDb,
+    Backup(
+        const Database &destDb,
         const std::string& destName,
-        const SQLiteDatabase &srcDb,
+        const Database &srcDb,
         const std::string& srcName
     );
 
     /**
      * @throws sqlite_error if initialization failed
      */
-    SQLiteBackup(
-        const std::unique_ptr<SQLiteDatabase> &destDb,
+    Backup(
+        const std::unique_ptr<Database> &destDb,
         const std::string& destName,
-        const std::unique_ptr<SQLiteDatabase> &srcDb,
+        const std::unique_ptr<Database> &srcDb,
         const std::string& srcName
     );
 
-    ~SQLiteBackup();
+    ~Backup();
 
     /**
      * Wrapper of `sqlite3_backup_step()`
@@ -58,3 +60,5 @@ public:
 private:
     sqlite3_backup *handle;
 };
+
+}

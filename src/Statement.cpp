@@ -7,139 +7,141 @@ module;
 
 module SQLiteWrapper;
 
-SQLiteStatement::SQLiteStatement(sqlite3_stmt *s) {
+namespace SQLite {
+
+Statement::Statement(sqlite3_stmt *s) {
     if (s == nullptr) {
-        throw sqlite_error("null stmt passed");
+        throw error("null stmt passed");
     }
     _sqliteStmt = s;
 }
 
-SQLiteStatement::~SQLiteStatement() {
+Statement::~Statement() {
     finalize();
 }
 
-int SQLiteStatement::step() {
+int Statement::step() {
     checkNotFinalized();
     const auto ret = sqlite3_step(_sqliteStmt);
     if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
-        throw sqlite_error("Failed to step statement", ret);
+        throw error("Failed to step statement", ret);
     }
     return ret;
 }
 
-void SQLiteStatement::reset() {
+void Statement::reset() {
     checkNotFinalized();
     const auto ret = sqlite3_reset(_sqliteStmt);
     if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
-        throw sqlite_error("Failed to reset statement", ret);
+        throw error("Failed to reset statement", ret);
     }
 }
 
-void SQLiteStatement::finalize() {
+void Statement::finalize() {
     if (_sqliteStmt != nullptr) {
         sqlite3_finalize(_sqliteStmt);
         _sqliteStmt = nullptr;
     }
 }
 
-int SQLiteStatement::getBindParamIndex(std::string_view name) const {
+int Statement::getBindParamIndex(std::string_view name) const {
     checkNotFinalized();
     const auto index = sqlite3_bind_parameter_index(_sqliteStmt, name.data());
     if (index == 0) {
-        throw sqlite_error(std::format("Parameter {} not found", name));
+        throw error(std::format("Parameter {} not found", name));
     }
     return index;
 }
 
-void SQLiteStatement::clearBindings() {
+void Statement::clearBindings() {
     checkNotFinalized();
     sqlite3_clear_bindings(_sqliteStmt);
 }
 
-void SQLiteStatement::bindBlob(
-    const int index, const void *data, const uint64_t size, const SQLiteBindDestructor destructor
+void Statement::bindBlob(
+    const int index, const void *data, const uint64_t size, const BindDestructor destructor
 ) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_blob64(_sqliteStmt, index, data, size, destructor);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindBlob(
-    std::string_view param, const void *data, uint64_t size, SQLiteBindDestructor destructor
+void Statement::bindBlob(
+    std::string_view param, const void *data, uint64_t size, BindDestructor destructor
 ) {
     bindBlob(getBindParamIndex(param), data, size, destructor);
 }
 
-void SQLiteStatement::bindDouble(const int index, const double value) {
+void Statement::bindDouble(const int index, const double value) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_double(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindDouble(std::string_view param, double value) {
+void Statement::bindDouble(std::string_view param, double value) {
     bindDouble(getBindParamIndex(param), value);
 }
 
-void SQLiteStatement::bindInt(const int index, const int value) {
+void Statement::bindInt(const int index, const int value) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_int(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindInt(std::string_view param, int value) {
+void Statement::bindInt(std::string_view param, int value) {
     bindInt(getBindParamIndex(param), value);
 }
 
-void SQLiteStatement::bindInt64(const int index, const int64_t value) {
+void Statement::bindInt64(const int index, const int64_t value) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_int64(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindInt64(std::string_view param, int64_t value) {
+void Statement::bindInt64(std::string_view param, int64_t value) {
     bindInt64(getBindParamIndex(param), value);
 }
 
-void SQLiteStatement::bindNull(const int index) {
+void Statement::bindNull(const int index) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_null(_sqliteStmt, index);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindNull(std::string_view param) {
+void Statement::bindNull(std::string_view param) {
     bindNull(getBindParamIndex(param));
 }
 
-void SQLiteStatement::bindText(
-    const int index, const std::string_view text, const SQLiteBindDestructor destructor
+void Statement::bindText(
+    const int index, const std::string_view text, const BindDestructor destructor
 ) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_text(_sqliteStmt, index, text.data(), static_cast<int>(text.length()), destructor);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindText(
-    std::string_view param, std::string_view text, SQLiteBindDestructor destructor
+void Statement::bindText(
+    std::string_view param, std::string_view text, BindDestructor destructor
 ) {
     bindText(getBindParamIndex(param), text, destructor);
 }
 
-void SQLiteStatement::bindText16(
-    const int index, const std::u16string_view text, const SQLiteBindDestructor destructor
+void Statement::bindText16(
+    const int index, const std::u16string_view text, const BindDestructor destructor
 ) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_text16(_sqliteStmt, index, text.data(), static_cast<int>(text.length()), destructor);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindText16(
-    std::string_view param, std::u16string_view text, SQLiteBindDestructor destructor
+void Statement::bindText16(
+    std::string_view param, std::u16string_view text, BindDestructor destructor
 ) {
     bindText16(getBindParamIndex(param), text, destructor);
 }
 
-void SQLiteStatement::bindText64(
-    const int index, const std::string_view text, const SQLiteBindDestructor destructor, const int encoding
+void Statement::bindText64(
+    const int index, const std::string_view text, const BindDestructor destructor, const int encoding
 ) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_text64(
@@ -148,77 +150,77 @@ void SQLiteStatement::bindText64(
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindText64(
-    std::string_view param, std::string_view text, SQLiteBindDestructor destructor, int encoding
+void Statement::bindText64(
+    std::string_view param, std::string_view text, BindDestructor destructor, int encoding
 ) {
     bindText64(getBindParamIndex(param), text, destructor, encoding);
 }
 
-void SQLiteStatement::bindValue(const int index, const sqlite3_value *value) {
+void Statement::bindValue(const int index, const sqlite3_value *value) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_value(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindValue(std::string_view param, const sqlite3_value *value) {
+void Statement::bindValue(std::string_view param, const sqlite3_value *value) {
     bindValue(getBindParamIndex(param), value);
 }
 
-void SQLiteStatement::bindPointer(
-    const int index, void *pointer, const char *type, const SQLiteBindDestructor destructor
+void Statement::bindPointer(
+    const int index, void *pointer, const char *type, const BindDestructor destructor
 ) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_pointer(_sqliteStmt, index, pointer, type, destructor);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindPointer(
-    std::string_view param, void *pointer, const char *type, SQLiteBindDestructor destructor
+void Statement::bindPointer(
+    std::string_view param, void *pointer, const char *type, BindDestructor destructor
 ) {
     bindPointer(getBindParamIndex(param), pointer, type, destructor);
 }
 
-void SQLiteStatement::bindZeroBlob(const int index, const int size) {
+void Statement::bindZeroBlob(const int index, const int size) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_zeroblob(_sqliteStmt, index, size);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindZeroBlob(std::string_view param, int size) {
+void Statement::bindZeroBlob(std::string_view param, int size) {
     bindZeroBlob(getBindParamIndex(param), size);
 }
 
-void SQLiteStatement::bindZeroBlob64(const int index, const uint64_t size) {
+void Statement::bindZeroBlob64(const int index, const uint64_t size) {
     checkNotFinalized();
     const auto ret = sqlite3_bind_zeroblob64(_sqliteStmt, index, size);
     checkBindOk(ret);
 }
 
-void SQLiteStatement::bindZeroBlob64(std::string_view param, uint64_t size) {
+void Statement::bindZeroBlob64(std::string_view param, uint64_t size) {
     bindZeroBlob64(getBindParamIndex(param), size);
 }
 
-const void *SQLiteStatement::getBlob(const int index) const {
+const void *Statement::getBlob(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_blob(_sqliteStmt, index);
 }
 
-double SQLiteStatement::getDouble(const int index) const {
+double Statement::getDouble(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_double(_sqliteStmt, index);
 }
 
-int SQLiteStatement::getInt(const int index) const {
+int Statement::getInt(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_int(_sqliteStmt, index);
 }
 
-int64_t SQLiteStatement::getInt64(const int index) const {
+int64_t Statement::getInt64(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_int64(_sqliteStmt, index);
 }
 
-std::string_view SQLiteStatement::getText(const int index) const {
+std::string_view Statement::getText(const int index) const {
     checkColumnIndex(index);
     return {
         reinterpret_cast<const char *>(sqlite3_column_text(_sqliteStmt, index)),
@@ -226,7 +228,7 @@ std::string_view SQLiteStatement::getText(const int index) const {
     };
 }
 
-std::u16string_view SQLiteStatement::getText16(const int index) const {
+std::u16string_view Statement::getText16(const int index) const {
     checkColumnIndex(index);
     return {
         reinterpret_cast<const char16_t *>(sqlite3_column_text16(_sqliteStmt, index)),
@@ -234,64 +236,66 @@ std::u16string_view SQLiteStatement::getText16(const int index) const {
     };
 }
 
-std::string SQLiteStatement::getString(const int index) const {
+std::string Statement::getString(const int index) const {
     return std::string(getText(index));
 }
 
-std::u16string SQLiteStatement::getU16string(const int index) const {
+std::u16string Statement::getU16string(const int index) const {
     return std::u16string(getText16(index));
 }
 
-sqlite3_value *SQLiteStatement::getValue(const int index) const {
+sqlite3_value *Statement::getValue(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_value(_sqliteStmt, index);
 }
 
-int SQLiteStatement::getBytes(const int index) const {
+int Statement::getBytes(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_bytes(_sqliteStmt, index);
 }
 
-int SQLiteStatement::getBytes16(const int index) const {
+int Statement::getBytes16(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_bytes16(_sqliteStmt, index);
 }
 
-int SQLiteStatement::getType(const int index) const {
+int Statement::getType(const int index) const {
     checkColumnIndex(index);
     return sqlite3_column_type(_sqliteStmt, index);
 }
 
-int SQLiteStatement::getColumnCount() const {
+int Statement::getColumnCount() const {
     checkNotFinalized();
     return sqlite3_column_count(_sqliteStmt);
 }
 
-int SQLiteStatement::getDataCount() const {
+int Statement::getDataCount() const {
     checkNotFinalized();
     return sqlite3_data_count(_sqliteStmt);
 }
 
-sqlite3_stmt *SQLiteStatement::getSqliteStmt() const {
+sqlite3_stmt *Statement::getSqliteStmt() const {
     return _sqliteStmt;
 }
 
-void SQLiteStatement::checkNotFinalized() const {
+void Statement::checkNotFinalized() const {
     if (_sqliteStmt == nullptr) {
-        throw sqlite_error("SQLiteStatement is already finalized");
+        throw error("Statement is already finalized");
     }
 }
 
-void SQLiteStatement::checkBindOk(const int code) {
+void Statement::checkBindOk(const int code) {
     if (code != SQLITE_OK) {
-        throw sqlite_error("Failed to bind parameter", code);
+        throw error("Failed to bind parameter", code);
     }
 }
 
-void SQLiteStatement::checkColumnIndex(const int index) const {
+void Statement::checkColumnIndex(const int index) const {
     checkNotFinalized();
     const auto count = sqlite3_column_count(_sqliteStmt);
     if (index >= count) {
-        throw sqlite_error("Column index out of range");
+        throw error("Column index out of range");
     }
+}
+
 }

@@ -6,12 +6,14 @@ module;
 
 export module SQLiteWrapper:error;
 
+namespace SQLite {
+
 /**
  * It may contain a `resCode`
  */
-export class sqlite_error : public std::runtime_error {
+export class error : public std::runtime_error {
 public:
-    explicit sqlite_error(
+    explicit error(
         const std::string &msg, const int ret = 0
     );
 
@@ -22,3 +24,5 @@ private:
         const std::string &baseMessage, const int ret = 0
     );
 };
+
+}

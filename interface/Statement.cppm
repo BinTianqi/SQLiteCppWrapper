@@ -6,19 +6,21 @@ module;
 
 export module SQLiteWrapper:statement;
 
-export using SQLiteBindDestructor = void(*)(void *);
+namespace SQLite {
+
+export using BindDestructor = void(*)(void *);
 
 /**
  * Wrapper of `sqlite3_stmt`
  */
-export class SQLiteStatement {
+export class Statement {
 public:
     /**
-     * Use SQLiteDatabase::prepare() to prepare a statement
+     * Use SQLite::Database::prepare() to prepare a statement
      */
-    explicit SQLiteStatement(sqlite3_stmt *s);
+    explicit Statement(sqlite3_stmt *s);
 
-    ~SQLiteStatement();
+    ~Statement();
 
     /**
      * Wrapper of `sqlite3_step()`
@@ -56,12 +58,12 @@ public:
     /**
      * Wrapper of `sqlite3_bind_blob64()`
      */
-    void bindBlob(int index, const void *data, uint64_t size, SQLiteBindDestructor destructor);
+    void bindBlob(int index, const void *data, uint64_t size, BindDestructor destructor);
 
     /**
      * Shorthand for `getBindParamIndex()` + `bindBlob()`
      */
-    void bindBlob(std::string_view param, const void *data, uint64_t size, SQLiteBindDestructor destructor);
+    void bindBlob(std::string_view param, const void *data, uint64_t size, BindDestructor destructor);
 
     /**
      * Wrapper of `sqlite3_bind_double()`
@@ -106,32 +108,32 @@ public:
     /**
      * Wrapper of `sqlite3_bind_text()`
      */
-    void bindText(int index, std::string_view text, SQLiteBindDestructor destructor);
+    void bindText(int index, std::string_view text, BindDestructor destructor);
 
     /** 
      * Shorthand for `getBindParamIndex()` + `bindText()`
      */
-    void bindText(std::string_view param, std::string_view text, SQLiteBindDestructor destructor);
+    void bindText(std::string_view param, std::string_view text, BindDestructor destructor);
 
     /**
      * Wrapper of `sqlite3_bind_text16()`
      */
-    void bindText16(int index, std::u16string_view text, SQLiteBindDestructor destructor);
+    void bindText16(int index, std::u16string_view text, BindDestructor destructor);
 
     /** 
      * Shorthand for `getBindParamIndex()` + `bindText16()`
      */
-    void bindText16(std::string_view param, std::u16string_view text, SQLiteBindDestructor destructor);
+    void bindText16(std::string_view param, std::u16string_view text, BindDestructor destructor);
 
     /**
      * Wrapper of `sqlite3_bind_text64()`
      */
-    void bindText64(int index, std::string_view text, SQLiteBindDestructor destructor, int encoding);
+    void bindText64(int index, std::string_view text, BindDestructor destructor, int encoding);
 
     /** 
      * Shorthand for `getBindParamIndex()` + `bindText64()`
      */
-    void bindText64(std::string_view param, std::string_view text, SQLiteBindDestructor destructor, int encoding);
+    void bindText64(std::string_view param, std::string_view text, BindDestructor destructor, int encoding);
 
     /**
      * Wrapper of `sqlite3_bind_value()`
@@ -146,12 +148,12 @@ public:
     /**
      * Wrapper of `sqlite3_bind_pointer()`
      */
-    void bindPointer(int index, void *pointer, const char *type, SQLiteBindDestructor destructor);
+    void bindPointer(int index, void *pointer, const char *type, BindDestructor destructor);
 
     /** 
      * Shorthand for `getBindParamIndex()` + `bindPointer()`
      */
-    void bindPointer(std::string_view param, void *pointer, const char *type, SQLiteBindDestructor destructor);
+    void bindPointer(std::string_view param, void *pointer, const char *type, BindDestructor destructor);
 
     /**
      * Wrapper of `sqlite3_bind_zeroblob()`
@@ -280,3 +282,5 @@ private:
 
     void checkColumnIndex(int index) const;
 };
+
+}
