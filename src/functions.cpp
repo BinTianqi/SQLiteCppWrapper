@@ -174,7 +174,7 @@ uint64_t getMemoryHighwater(int resetFlag) {
 namespace SQLite {
 
 void checkError(int code, const char* msg) {
-    if (code != SQLITE_OK) throw Error(msg, code);
+    if (code != RC::OK) throw Error(msg, code);
 }
 
 }

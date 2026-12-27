@@ -40,7 +40,7 @@ Backup::~Backup() {
 
 int Backup::step(const int page) const {
     const auto ret = sqlite3_backup_step(handle, page);
-    if (ret != SQLITE_OK && ret != SQLITE_DONE) {
+    if (ret != RC::OK && ret != RC::DONE) {
         throw Error("Failed to step backup", ret);
     }
     return ret;
@@ -57,7 +57,7 @@ int Backup::getPageCount() const {
 void Backup::finish() {
     if (handle != nullptr) {
         const auto ret = sqlite3_backup_finish(handle);
-        if (ret != SQLITE_OK) {
+        if (ret != RC::OK) {
             throw Error("Failed to finish backup", ret);
         }
         handle = nullptr;

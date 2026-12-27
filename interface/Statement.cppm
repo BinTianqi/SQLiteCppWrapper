@@ -8,10 +8,9 @@ module;
 
 export module SQLiteWrapper:statement;
 
-namespace SQLite {
+import :constants;
 
-/** Can be `SQLITE_STATIC`, `SQLITE_TRANSIENT` or a custom callback */
-export using BindDestructor = void(*)(void *);
+namespace SQLite {
 
 /**
  * Wrapper of `sqlite3_stmt`

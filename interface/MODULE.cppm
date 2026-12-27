@@ -5,3 +5,4 @@ export import :statement;
 export import :backup;
 export import :error;
 export import :functions;
+export import :constants;

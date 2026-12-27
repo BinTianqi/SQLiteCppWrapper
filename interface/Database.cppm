@@ -17,10 +17,10 @@ public:
      * @param dbPath Path of the database file
      * @param flags SQLite open flags. Default to SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
      * @param vfs SQLite VFS module
-     * @throws sqlite_error if failed to open database
+     * @throws SQLite::Error if failed to open database
      */
     explicit Database(
-        const std::filesystem::path &dbPath, int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
+        const std::filesystem::path &dbPath, int flags = OPEN::READWRITE | OPEN::CREATE,
         const char *vfs = nullptr
     );
 

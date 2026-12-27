@@ -9,7 +9,7 @@ namespace SQLite {
 
 Database::Database(const std::filesystem::path &dbPath, const int flags, const char *vfs) {
     const auto ret = sqlite3_open_v2(dbPath.c_str(), &_sqliteDb, flags, vfs);
-    if (ret != SQLITE_OK) {
+    if (ret != RC::OK) {
         throw Error("Failed to open database", ret);
     }
     checkNotNull();
@@ -62,7 +62,7 @@ void Database::checkNotNull() const {
 }
 
 void Database::checkPrepareOk(const int ret) {
-    if (ret != SQLITE_OK) {
+    if (ret != RC::OK) {
         throw Error("Failed to prepare statement", ret);
     }
 }

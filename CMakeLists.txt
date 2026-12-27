@@ -8,6 +8,7 @@ target_sources(SQLiteCppWrapper PUBLIC
     FILE_SET CXX_MODULES
     FILES interface/MODULE.cppm interface/Database.cppm interface/Statement.cppm
         interface/Backup.cppm interface/Error.cppm interface/functions.cppm
+        interface/constants.cppm
 )
 target_sources(SQLiteCppWrapper PRIVATE
     FILE_SET interface_private TYPE CXX_MODULES

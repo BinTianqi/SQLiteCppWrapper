@@ -25,7 +25,7 @@ Statement::~Statement() {
 int Statement::step() {
     checkStmtNotNull();
     const auto ret = sqlite3_step(_sqliteStmt);
-    if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
+    if (ret != RC::OK && ret != RC::DONE && ret != RC::ROW) {
         throw Error("Failed to step statement", ret);
     }
     return ret;
@@ -34,7 +34,7 @@ int Statement::step() {
 void Statement::reset() {
     checkStmtNotNull();
     const auto ret = sqlite3_reset(_sqliteStmt);
-    if (ret != SQLITE_OK && ret != SQLITE_DONE && ret != SQLITE_ROW) {
+    if (ret != RC::OK && ret != RC::DONE && ret != RC::ROW) {
         throw Error("Failed to reset statement", ret);
     }
 }
@@ -431,7 +431,7 @@ void Statement::checkStmtNotNull() {
 }
 
 void Statement::checkBindOk(const int code) {
-    if (code != SQLITE_OK) {
+    if (code != RC::OK) {
         throw Error("Failed to bind parameter", code);
     }
 }
