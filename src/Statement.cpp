@@ -406,7 +406,7 @@ bool Statement::isBusy() {
 void Statement::setExplainMode(int mode) {
     checkStmtNotNull();
     auto ret = sqlite3_stmt_explain(_sqliteStmt, mode);
-    checkError(ret, "Failed to set EXPLAIN mode");
+    Utils::checkError(ret, "Failed to set EXPLAIN mode");
 }
 
 int Statement::getExplainMode() {

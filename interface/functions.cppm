@@ -1,11 +1,13 @@
 module;
 
+#include <cstdint>
 #include <vector>
 #include <string>
 #include <sqlite3.h>
 
 export module SQLiteWrapper:functions;
-import std.compat;
+
+import :common;
 
 export namespace SQLite {
 
@@ -117,12 +119,43 @@ uint64_t getMemoryUsed();
 /** Wrapper of `sqlite3_memory_highwater()` */
 uint64_t getMemoryHighwater(int resetFlag);
 
-}
+/**
+ * Wrapper of `sqlite3_release_memory()`
+ *
+ * It attempts to free specified bytes of heap memory held by the database library
+ *
+ * @returns the number of bytes actually freed,
+ *   which might be more or less than the amount requested.
+ *   Zero if SQLite is not compiled with `SQLITE_ENABLE_MEMORY_MANAGEMENT`.
+ * @see SQLite::Database::releaseMemory()
+ */
+int releaseMemory(int bytes);
 
+/**
+ * Wrapper of `sqlite3_randomness()`
+ */
+void generateRandomBytes(int len, void* buf);
 
-namespace SQLite {
+/**
+ * Wrapper of `sqlite3_randomness()`
+ */
+void seedPRNG();
 
-/** @throw SQLite::Error when `code` isn't `SQLITE_OK` */
-void checkError(int code, const char* msg);
+/**
+ * Wrapper of `sqlite3_status()`
+ *
+ * @param option SQLite::STATUS
+ * @param reset if true, the highest instantaneous value is reset back down to the current value.
+ * @see getStatus64()
+ * @see SQLite::Database::getStatus()
+ */
+Status<int> getStatus(int option, bool reset);
+
+/**
+ * Wrapper of `sqlite3_status64()`
+ *
+ * @param option one of `SQLite::STATUS`
+ */
+Status<int64_t> getStatus64(int option, bool reset);
 
 }

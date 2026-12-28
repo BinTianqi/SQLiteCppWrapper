@@ -1,37 +1,40 @@
 module;
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <sqlite3.h>
 
 module SQLiteWrapper;
 
+import :utils;
+
 namespace SQLite {
 
 void initialize() {
     auto ret = sqlite3_initialize();
-    checkError(ret, "Failed to initialize SQLite");
+    Utils::checkError(ret, "Failed to initialize SQLite");
 }
 
 void shutdown() {
     auto ret = sqlite3_shutdown();
-    checkError(ret, "Failed to deinitialize SQLite");
+    Utils::checkError(ret, "Failed to deinitialize SQLite");
 }
 
 void osInit() {
     auto ret = sqlite3_os_init();
-    checkError(ret, "Failed to do OS specific initialization of SQLite");
+    Utils::checkError(ret, "Failed to do OS specific initialization of SQLite");
 }
 
 void osEnd() {
     auto ret = sqlite3_os_end();
-    checkError(ret, "Failed to do OS specific deinitialization of SQLite");
+    Utils::checkError(ret, "Failed to do OS specific deinitialization of SQLite");
 }
 
 void config(int option, ...) {
     va_list args;
     auto ret = sqlite3_config(option, args);
-    checkError(ret, "Failed to configure SQLite");
+    Utils::checkError(ret, "Failed to configure SQLite");
 }
 
 int addAutoExtension(ExtensionEntryPoint function) {
@@ -105,7 +108,7 @@ std::string_view getKeywordName(int index) {
     const char* name;
     int len;
     auto ret = sqlite3_keyword_name(index, &name, &len);
-    checkError(ret, "Failed to retrieve keyword name");
+    Utils::checkError(ret, "Failed to retrieve keyword name");
     return {name, static_cast<size_t>(len)};
 }
 
@@ -169,12 +172,33 @@ uint64_t getMemoryHighwater(int resetFlag) {
     return sqlite3_memory_highwater(resetFlag);
 }
 
+int releaseMemory(int bytes) {
+    return sqlite3_release_memory(bytes);
 }
 
-namespace SQLite {
+void generateRandomBytes(int len, void* buf) {
+    sqlite3_randomness(len, buf);
+}
 
-void checkError(int code, const char* msg) {
-    if (code != RC::OK) throw Error(msg, code);
+void seedPRNG() {
+    sqlite3_randomness(0, nullptr);
+}
+
+Status<int> getStatus(int option, bool reset) {
+    auto result = Status<int>();
+    auto ret = sqlite3_status(
+        option, &result.value, &result.highwater, reset
+    );
+    Utils::checkError(ret, "Failed to retrieve status");
+    return result;
+}
+
+Status<int64_t> getStatus64(int option, bool reset) {
+    sqlite3_int64 current, highest;
+    auto ret = sqlite3_status64(option, &current, &highest, reset);
+    auto result = Status<int64_t>(current, highest);
+    Utils::checkError(ret, "Failed to retrieve status");
+    return result;
 }
 
 }
