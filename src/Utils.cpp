@@ -27,7 +27,7 @@ std::optional<std::u16string> getOptionalString16(const void* ptr) {
 }
 
 void checkError(int code, const char* msg) {
-    if (code != RC::OK) throw Error(msg, code);
+    if (code != OK) throw Error(msg, code);
 }
 
 }

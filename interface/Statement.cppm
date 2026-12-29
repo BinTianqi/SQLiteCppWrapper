@@ -71,13 +71,39 @@ public:
 
     /**
      * Wrapper of `sqlite3_bind_blob64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
     void bindBlob(int index, const void *data, uint64_t size, BindDestructor destructor);
 
     /**
      * Wrapper of `sqlite3_bind_blob64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
+     */
+    template<typename T>
+    void bindBlob(int index, std::span<T> data, BindDestructor destructor = STATIC) {
+        bindBlob(index, data.data(), data.size_bytes(), destructor);
+    }
+
+    /**
+     * Wrapper of `sqlite3_bind_blob64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
     void bindBlob(const char* param, const void *data, uint64_t size, BindDestructor destructor);
+
+    /**
+     * Wrapper of `sqlite3_bind_blob64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
+     */
+    template<typename T>
+    void bindBlob(
+        const char* param, std::span<T> data, BindDestructor destructor = STATIC
+    ) {
+        bindBlob(param, data.data(), data.size_bytes(), destructor);
+    }
 
     /**
      * Wrapper of `sqlite3_bind_double()`
@@ -121,31 +147,44 @@ public:
 
     /**
      * Wrapper of `sqlite3_bind_text()`
+     *
+     * @param destructor default to `SQLite::STATIC`, in which case `text` must remain valid
+     *   until either the prepared statement is finalized or the same SQL parameter is bound to something else. \n
+     *   If `SQLite::TRANSIENT` is passed, SQLite will create an internal copy and manage its lifecycle. \n
+     *   A custom destructor can also be passed.
      */
-    void bindText(int index, std::string_view text, BindDestructor destructor);
+    void bindText(int index, std::string_view text, BindDestructor destructor = STATIC);
 
     /** 
      * Wrapper of `sqlite3_bind_text()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
-    void bindText(const char* param, std::string_view text, BindDestructor destructor);
+    void bindText(const char* param, std::string_view text, BindDestructor destructor = STATIC);
 
     /**
      * Wrapper of `sqlite3_bind_text16()`
      */
-    void bindText16(int index, std::u16string_view text, BindDestructor destructor);
+    void bindText16(int index, std::u16string_view text, BindDestructor destructor = STATIC);
 
     /** 
      * Wrapper of `sqlite3_bind_text16()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
-    void bindText16(const char* param, std::u16string_view text, BindDestructor destructor);
+    void bindText16(const char* param, std::u16string_view text, BindDestructor destructor = STATIC);
 
     /**
      * Wrapper of `sqlite3_bind_text64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
     void bindText64(int index, std::string_view text, BindDestructor destructor, int encoding);
 
     /** 
      * Wrapper of `sqlite3_bind_text64()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
     void bindText64(const char* param, std::string_view text, BindDestructor destructor, int encoding);
 
@@ -161,13 +200,19 @@ public:
 
     /**
      * Wrapper of `sqlite3_bind_pointer()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
-    void bindPointer(int index, void *pointer, const char *type, BindDestructor destructor);
+    void bindPointer(int index, void *pointer, const char *type, BindDestructor destructor = STATIC);
 
     /** 
      * Wrapper of `sqlite3_bind_pointer()`
+     *
+     * @see bindText(int, std::string_view, BindDestructor)
      */
-    void bindPointer(const char* param, void *pointer, const char *type, BindDestructor destructor);
+    void bindPointer(
+        const char* param, void *pointer, const char *type, BindDestructor destructor = STATIC
+    );
 
     /**
      * Wrapper of `sqlite3_bind_zeroblob()`
@@ -197,7 +242,7 @@ public:
         int index,
         std::span<T> data,
         int type,
-        BindDestructor destructor,
+        BindDestructor destructor = STATIC,
         int flags = 0
     );
 
@@ -209,7 +254,7 @@ public:
         const char* param,
         std::span<T> data,
         int type,
-        BindDestructor destructor,
+        BindDestructor destructor = STATIC,
         int flags = 0
     );
 
