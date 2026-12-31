@@ -13,7 +13,7 @@ Backup::Backup(
     const Database &srcDb, const std::string& srcName
 ) {
     handle = sqlite3_backup_init(
-        destDb.getSqliteHandle(), destName.c_str(), srcDb.getSqliteHandle(), srcName.c_str()
+        destDb.getSQLiteHandle(), destName.c_str(), srcDb.getSQLiteHandle(), srcName.c_str()
     );
     if (handle == nullptr) {
         throw Error("Failed to initialize backup");
@@ -27,7 +27,7 @@ Backup::Backup(
     const std::string& srcName
 ) {
     handle = sqlite3_backup_init(
-        destDb->getSqliteHandle(), destName.data(), srcDb->getSqliteHandle(), srcName.data()
+        destDb->getSQLiteHandle(), destName.data(), srcDb->getSQLiteHandle(), srcName.data()
     );
     if (handle == nullptr) {
         throw Error("Failed to initialize backup");

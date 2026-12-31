@@ -146,8 +146,32 @@ void Database::flushCache() {
     Utils::checkError(ret, "Failed to flush cache");
 }
 
-sqlite3* Database::getSqliteHandle() const {
+Blob Database::openBlob(
+    const char* db, const char* table, const char* column, int64_t row, int flags
+) {
+    auto handle = openBlobRaw(db, table, column, row, flags);
+    return Blob(handle);
+}
+
+BlobStream Database::openBlobAsStream(
+    const char* db, const char* table, const char* column, int64_t row, int flags
+) {
+    auto handle = openBlobRaw(db, table, column, row, flags);
+    return BlobStream(handle);
+}
+
+sqlite3* Database::getSQLiteHandle() const {
     return _sqliteDb;
+}
+
+sqlite3_blob* Database::openBlobRaw(
+    const char* db, const char* table, const char* column, int64_t row, int flags
+) {
+    checkNotNull();
+    sqlite3_blob* result;
+    auto ret = sqlite3_blob_open(_sqliteDb, db, table, column, row, flags, &result);
+    Utils::checkError(ret, "Failed to open BLOB");
+    return result;
 }
 
 void Database::checkOpenSuccess(int ret) {

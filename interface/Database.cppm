@@ -8,6 +8,7 @@ module;
 export module SQLiteWrapper:database;
 
 import :statement;
+import :blob;
 import :common;
 
 export namespace SQLite {
@@ -192,11 +193,37 @@ public:
      */
     void flushCache();
 
+    /**
+     * Open A BLOB For Incremental I/O
+     *
+     * @param db For attached databases,
+     *   this is the name that appears after the `AS` keyword in the `ATTACH` statement. \n
+     *   For the main database file, the database name is "main". \n
+     *   For TEMP tables, the database name is "temp".
+     * @param flags 0 for read-only access, otherwise read-write.
+     */
+    Blob openBlob(
+        const char* db, const char* table, const char* column, int64_t row, int flags
+    );
+
+    /**
+     * Open A BLOB For Incremental I/O
+     *
+     * @see openBlob()
+     */
+    BlobStream openBlobAsStream(
+        const char* db, const char* table, const char* column, int64_t row, int flags
+    );
+
     /** Gets the internal `sqlite3` database handle */
-    [[nodiscard]] sqlite3* getSqliteHandle() const;
+    [[nodiscard]] sqlite3* getSQLiteHandle() const;
 
 private:
     sqlite3 *_sqliteDb = nullptr;
+
+    sqlite3_blob* openBlobRaw(
+        const char* db, const char* table, const char* column, int64_t row, int flags
+    );
 
     void checkOpenSuccess(int ret);
 
