@@ -19,11 +19,10 @@ Statement::Statement(sqlite3_stmt *s) {
 }
 
 Statement::~Statement() {
-    finalize();
+    sqlite3_finalize(_sqliteStmt);
 }
 
 int Statement::step() {
-    checkStmtNotNull();
     const auto ret = sqlite3_step(_sqliteStmt);
     if (ret != OK && ret != DONE && ret != ROW) {
         throw Error("Failed to step statement", ret);
@@ -32,22 +31,13 @@ int Statement::step() {
 }
 
 void Statement::reset() {
-    checkStmtNotNull();
     const auto ret = sqlite3_reset(_sqliteStmt);
     if (ret != OK && ret != DONE && ret != ROW) {
         throw Error("Failed to reset statement", ret);
     }
 }
 
-void Statement::finalize() {
-    if (_sqliteStmt != nullptr) {
-        sqlite3_finalize(_sqliteStmt);
-        _sqliteStmt = nullptr;
-    }
-}
-
 int Statement::getParamIndex(const char* name) {
-    checkStmtNotNull();
     return sqlite3_bind_parameter_index(_sqliteStmt, name);
 }
 
@@ -60,7 +50,6 @@ const char* Statement::getParamName(int index) {
 }
 
 void Statement::clearBindings() {
-    checkStmtNotNull();
     sqlite3_clear_bindings(_sqliteStmt);
 }
 
@@ -69,7 +58,6 @@ void Statement::clearBindings() {
 void Statement::bindBlob(
     const int index, const void *data, const uint64_t size, const BindDestructor destructor
 ) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_blob64(_sqliteStmt, index, data, size, destructor);
     checkBindOk(ret);
 }
@@ -81,7 +69,6 @@ void Statement::bindBlob(
 }
 
 void Statement::bindDouble(const int index, const double value) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_double(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
@@ -91,7 +78,6 @@ void Statement::bindDouble(const char* param, double value) {
 }
 
 void Statement::bindInt(const int index, const int value) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_int(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
@@ -101,7 +87,6 @@ void Statement::bindInt(const char* param, int value) {
 }
 
 void Statement::bindInt64(const int index, const int64_t value) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_int64(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
@@ -111,7 +96,6 @@ void Statement::bindInt64(const char* param, int64_t value) {
 }
 
 void Statement::bindNull(const int index) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_null(_sqliteStmt, index);
     checkBindOk(ret);
 }
@@ -123,7 +107,6 @@ void Statement::bindNull(const char* param) {
 void Statement::bindText(
     const int index, const std::string_view text, const BindDestructor destructor
 ) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_text(_sqliteStmt, index, text.data(), static_cast<int>(text.length()), destructor);
     checkBindOk(ret);
 }
@@ -137,7 +120,6 @@ void Statement::bindText(
 void Statement::bindText16(
     const int index, const std::u16string_view text, const BindDestructor destructor
 ) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_text16(_sqliteStmt, index, text.data(), static_cast<int>(text.length()), destructor);
     checkBindOk(ret);
 }
@@ -151,7 +133,6 @@ void Statement::bindText16(
 void Statement::bindText64(
     const int index, const std::string_view text, const BindDestructor destructor, const int encoding
 ) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_text64(
         _sqliteStmt, index, text.data(), text.length(), destructor, encoding
     );
@@ -165,7 +146,6 @@ void Statement::bindText64(
 }
 
 void Statement::bindValue(const int index, const sqlite3_value *value) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_value(_sqliteStmt, index, value);
     checkBindOk(ret);
 }
@@ -177,7 +157,6 @@ void Statement::bindValue(const char* param, const sqlite3_value *value) {
 void Statement::bindPointer(
     const int index, void *pointer, const char *type, const BindDestructor destructor
 ) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_pointer(_sqliteStmt, index, pointer, type, destructor);
     checkBindOk(ret);
 }
@@ -189,7 +168,6 @@ void Statement::bindPointer(
 }
 
 void Statement::bindZeroBlob(const int index, const int size) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_zeroblob(_sqliteStmt, index, size);
     checkBindOk(ret);
 }
@@ -199,7 +177,6 @@ void Statement::bindZeroBlob(const char* param, int size) {
 }
 
 void Statement::bindZeroBlob64(const int index, const uint64_t size) {
-    checkStmtNotNull();
     const auto ret = sqlite3_bind_zeroblob64(_sqliteStmt, index, size);
     checkBindOk(ret);
 }
@@ -216,7 +193,6 @@ void Statement::bindCarray(
     BindDestructor destructor,
     int flags
 ) {
-    checkStmtNotNull();
     auto ret = sqlite3_carray_bind(
         _sqliteStmt, index, data.data(), data.size(), flags, destructor
     );
@@ -243,7 +219,6 @@ void Statement::bindCarrayV2(
     void* destructorParam,
     int flags
 ) {
-    checkStmtNotNull();
     auto ret = sqlite3_carray_bind_v2(
         _sqliteStmt, index, data.data(), data.size(), flags, destructor, destructorParam
     );
@@ -331,12 +306,10 @@ int Statement::getType(const int index) {
 // ======== END OF GET FUNCTIONS ========
 
 int Statement::getColumnCount() {
-    checkStmtNotNull();
     return sqlite3_column_count(_sqliteStmt);
 }
 
 int Statement::getDataCount() {
-    checkStmtNotNull();
     return sqlite3_data_count(_sqliteStmt);
 }
 
@@ -399,35 +372,24 @@ std::optional<std::u16string> Statement::getColumnName16(int index) {
 }
 
 bool Statement::isBusy() {
-    checkStmtNotNull();
     return sqlite3_stmt_busy(_sqliteStmt) != 0;
 }
 
 void Statement::setExplainMode(int mode) {
-    checkStmtNotNull();
     auto ret = sqlite3_stmt_explain(_sqliteStmt, mode);
     Utils::checkError(ret, "Failed to set EXPLAIN mode");
 }
 
 int Statement::getExplainMode() {
-    checkStmtNotNull();
     return sqlite3_stmt_isexplain(_sqliteStmt);
 }
 
 bool Statement::isReadOnly() {
-    checkStmtNotNull();
     return sqlite3_stmt_readonly(_sqliteStmt) != 0;
 }
 
 int Statement::getStatus(int option, bool reset) {
-    checkStmtNotNull();
     return sqlite3_stmt_status(_sqliteStmt, option, reset);
-}
-
-void Statement::checkStmtNotNull() {
-    if (_sqliteStmt == nullptr) {
-        throw Error("Statement is already finalized");
-    }
 }
 
 void Statement::checkBindOk(const int code) {
@@ -437,7 +399,6 @@ void Statement::checkBindOk(const int code) {
 }
 
 void Statement::checkColumnIndex(const int index) {
-    checkStmtNotNull();
     const auto count = sqlite3_column_count(_sqliteStmt);
     if (index >= count) {
         throw Error("Column index out of range");

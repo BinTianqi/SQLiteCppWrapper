@@ -20,19 +20,9 @@ public:
      */
     Backup(
         const Database &destDb,
-        const std::string& destName,
+        const char* destName,
         const Database &srcDb,
-        const std::string& srcName
-    );
-
-    /**
-     * @throws sqlite_error if initialization failed
-     */
-    Backup(
-        const std::unique_ptr<Database> &destDb,
-        const std::string& destName,
-        const std::unique_ptr<Database> &srcDb,
-        const std::string& srcName
+        const char* srcName
     );
 
     ~Backup();
@@ -53,12 +43,12 @@ public:
     [[nodiscard]] int getPageCount() const;
 
     /**
-     * Wrapper of `sqlite3_backup_pagecount()`
+     * Gets the internal `sqlite3_backup` handle
      */
-    void finish();
+    [[nodiscard]] sqlite3_backup* getSQLiteHandle();
 
 private:
-    sqlite3_backup *handle;
+    sqlite3_backup *_sqliteBackup;
 };
 
 }

@@ -9,37 +9,23 @@ module SQLiteWrapper;
 namespace SQLite {
 
 Backup::Backup(
-    const Database &destDb, const std::string& destName,
-    const Database &srcDb, const std::string& srcName
+    const Database &destDb, const char* destName,
+    const Database &srcDb, const char* srcName
 ) {
-    handle = sqlite3_backup_init(
-        destDb.getSQLiteHandle(), destName.c_str(), srcDb.getSQLiteHandle(), srcName.c_str()
+    _sqliteBackup = sqlite3_backup_init(
+        destDb.getSQLiteHandle(), destName, srcDb.getSQLiteHandle(), srcName
     );
-    if (handle == nullptr) {
-        throw Error("Failed to initialize backup");
-    }
-}
-
-Backup::Backup(
-    const std::unique_ptr<Database> &destDb,
-    const std::string& destName,
-    const std::unique_ptr<Database> &srcDb,
-    const std::string& srcName
-) {
-    handle = sqlite3_backup_init(
-        destDb->getSQLiteHandle(), destName.data(), srcDb->getSQLiteHandle(), srcName.data()
-    );
-    if (handle == nullptr) {
+    if (_sqliteBackup == nullptr) {
         throw Error("Failed to initialize backup");
     }
 }
 
 Backup::~Backup() {
-    finish();
+    sqlite3_backup_finish(_sqliteBackup);
 }
 
 int Backup::step(const int page) const {
-    const auto ret = sqlite3_backup_step(handle, page);
+    const auto ret = sqlite3_backup_step(_sqliteBackup, page);
     if (ret != OK && ret != DONE) {
         throw Error("Failed to step backup", ret);
     }
@@ -47,21 +33,11 @@ int Backup::step(const int page) const {
 }
 
 int Backup::getRemaining() const {
-    return sqlite3_backup_remaining(handle);
+    return sqlite3_backup_remaining(_sqliteBackup);
 }
 
 int Backup::getPageCount() const {
-    return sqlite3_backup_pagecount(handle);
-}
-
-void Backup::finish() {
-    if (handle != nullptr) {
-        const auto ret = sqlite3_backup_finish(handle);
-        if (ret != OK) {
-            throw Error("Failed to finish backup", ret);
-        }
-        handle = nullptr;
-    }
+    return sqlite3_backup_pagecount(_sqliteBackup);
 }
 
 }

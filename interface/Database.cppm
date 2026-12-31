@@ -45,9 +45,6 @@ public:
 
     ~Database();
 
-    /** Close the database connection if it's not already closed. */
-    void close();
-
     /**
      * Prepare, step and close a statement
      */
@@ -226,8 +223,6 @@ private:
     );
 
     void checkOpenSuccess(int ret);
-
-    void checkNotNull() const;
 
     static void checkPrepareOk(int ret);
 };

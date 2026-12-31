@@ -39,13 +39,6 @@ public:
     void reset();
 
     /**
-     * Wrapper of `sqlite3_finalize()`
-     *
-     * Does nothing if the statement is already finalized.
-     */
-    void finalize();
-
-    /**
      * Wrapper of `sqlite3_bind_parameter_index()`
      */
     [[nodiscard]] int getParamIndex(const char* name);
@@ -458,8 +451,6 @@ public:
 
 private:
     sqlite3_stmt *_sqliteStmt;
-
-    void checkStmtNotNull();
 
     static void checkBindOk(int code);
 
