@@ -317,6 +317,8 @@ sqlite3_stmt* Statement::getSqliteStmt() const {
     return _sqliteStmt;
 }
 
+#ifdef SQLITE_WRAPPER_COLUMN_METADATA
+
 std::optional<std::string> Statement::getColumnDatabaseName(int index) {
     checkColumnIndex(index);
     auto name = sqlite3_column_database_name(_sqliteStmt, index);
@@ -352,6 +354,8 @@ std::optional<std::u16string> Statement::getColumnOriginName16(int index) {
     auto name = sqlite3_column_origin_name16(_sqliteStmt, index);
     return Utils::getOptionalString16(name);
 }
+
+#endif
 
 std::optional<std::string> Statement::getColumnDeclType(int index) {
     checkColumnIndex(index);

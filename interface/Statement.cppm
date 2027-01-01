@@ -379,6 +379,7 @@ public:
      */
     [[nodiscard]] sqlite3_stmt* getSqliteStmt() const;
 
+#ifdef SQLITE_WRAPPER_COLUMN_METADATA
     /**
      * Wrapper of `sqlite3_column_database_name()`
      */
@@ -408,6 +409,7 @@ public:
      * Wrapper of `sqlite3_column_origin_name16()`
      */
     [[nodiscard]] std::optional<std::u16string> getColumnOriginName16(int index);
+#endif
 
     /**
      * Wrapper of `sqlite3_column_decltype()`
