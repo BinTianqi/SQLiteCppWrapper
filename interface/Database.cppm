@@ -43,6 +43,8 @@ public:
         const char* fileName, int flags, const char *vfs = nullptr
     );
 
+    Database(Database&) = delete("Copying an SQLite::Database is not allowed");
+
     ~Database();
 
     /**

@@ -17,6 +17,8 @@ public:
     /** Use `SQLite::Database::openBlob()` to create a `Blob` object */
     Blob(sqlite3_blob* blob) : _sqliteBlob(blob) {};
 
+    Blob(Blob&) = delete("Copying an SQLite::Blob is not allowed");
+
     virtual ~Blob();
 
     /**

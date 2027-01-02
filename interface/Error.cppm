@@ -17,6 +17,9 @@ public:
         const std::string &msg, const int ret = 0
     );
 
+    /** Gets the error code, maybe `0` */
+    int getCode() { return resCode; };
+
 private:
     int resCode;
 

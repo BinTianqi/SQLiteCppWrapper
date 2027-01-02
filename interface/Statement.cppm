@@ -22,6 +22,8 @@ public:
      */
     explicit Statement(sqlite3_stmt *s);
 
+    Statement(Statement&) = delete("Copying a SQLite::Statement is not allowed");
+
     ~Statement();
 
     /**

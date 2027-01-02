@@ -25,6 +25,8 @@ public:
         const char* srcName
     );
 
+    Backup(Backup&) = delete("Copying an SQLite::Backup is not allowed");
+
     ~Backup();
 
     /**
