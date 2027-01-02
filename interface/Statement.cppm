@@ -282,9 +282,19 @@ public:
     /**
      * Wrapper of `sqlite3_column_blob()`
      *
+     * @tparam T any 1-byte type, such as `uint8_t`, `char`, `std::byte`.
      * @throws SQLite::Error if column index out of range
      */
-    [[nodiscard]] const void *getBlob(int index);
+    template<typename T> requires (sizeof(T) == 1)
+    [[nodiscard]] std::span<const T> getBlob(int index) {
+        checkColumnIndex(index);
+        auto ptr = sqlite3_column_blob(_sqliteStmt, index);
+        auto size = sqlite3_column_bytes(_sqliteStmt, index);
+        return {
+            static_cast<const T*>(ptr),
+            static_cast<size_t>(size)
+        };
+    }
 
     /**
      * Wrapper of `sqlite3_column_double()`

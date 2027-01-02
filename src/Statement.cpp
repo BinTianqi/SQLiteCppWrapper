@@ -239,10 +239,7 @@ void Statement::bindCarrayV2(
 
 // ======== GET FUNCTIONS ========
 
-const void *Statement::getBlob(const int index) {
-    checkColumnIndex(index);
-    return sqlite3_column_blob(_sqliteStmt, index);
-}
+// Template function `Statement::getBlob()` is implemented inline
 
 double Statement::getDouble(const int index) {
     checkColumnIndex(index);

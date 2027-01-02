@@ -139,6 +139,10 @@ BlobStream Database::openBlobAsStream(
     return BlobStream(handle);
 }
 
+void Database::interrupt() {
+    sqlite3_interrupt(_sqliteDb);
+}
+
 sqlite3* Database::getSQLiteHandle() const {
     return _sqliteDb;
 }

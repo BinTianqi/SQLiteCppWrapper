@@ -158,4 +158,11 @@ Status<int> getStatus(int option, bool reset);
  */
 Status<int64_t> getStatus64(int option, bool reset);
 
+/**
+ * Enable Or Disable Shared Pager Cache
+ *
+ * Wrapper of `sqlite3_enable_shared_cache()`
+ */
+void enableSharedCache(bool enabled);
+
 }

@@ -212,6 +212,11 @@ public:
         const char* db, const char* table, const char* column, int64_t row, int flags
     );
 
+    /**
+     * Wrapper of `sqlite3_interrupt()`
+     */
+    void interrupt();
+
     /** Gets the internal `sqlite3` database handle */
     [[nodiscard]] sqlite3* getSQLiteHandle() const;
 

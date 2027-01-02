@@ -201,4 +201,9 @@ Status<int64_t> getStatus64(int option, bool reset) {
     return result;
 }
 
+void enableSharedCache(bool enabled) {
+    auto ret = sqlite3_enable_shared_cache(enabled);
+    Utils::checkError(ret, "Failed to enable/disable shared cache");
+}
+
 }
